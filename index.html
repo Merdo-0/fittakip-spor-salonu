@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTakip — Spor Salonu Üyelik ve Takip Sistemi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Bildirim (Toast) Alanı -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ========== GİRİŞ / KAYIT EKRANI ========== -->
+  <section id="auth-view" class="auth-screen">
+    <div class="auth-shell">
+      <aside class="auth-brand-panel">
+        <div class="brand-badge">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 6.5h11M6.5 17.5h11M3 10v4M21 10v4M6 8v8M18 8v8M10 12h4" />
+          </svg>
+          <span>FitTakip</span>
+        </div>
+        <h1>Spor Salonu Üyelik ve Takip Sistemi</h1>
+        <p class="brand-desc">
+          Üye kayıtlarını, üyelik paketlerini, ödeme geçmişini ve haftalık antrenman programlarını tek merkezden yönetin.
+        </p>
+        <ul class="brand-highlights">
+          <li><strong>Otomatik Süre Hesaplama:</strong> Bitiş tarihleri ve kalan gün sayacı anlık güncellenir.</li>
+          <li><strong>İki Farklı Rol:</strong> Yönetici ve Üye için ayrılmış, yetki kontrollü ekranlar.</li>
+          <li><strong>Mobil Uyumlu:</strong> Masaüstü, tablet ve telefonda sorunsuz görünüm.</li>
+        </ul>
+        <div class="auth-footer-note">
+          Sistem Analizi ve Tasarımı 1 (MBIL 211) • v1.0
+        </div>
+      </aside>
+
+      <main class="auth-card-panel">
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Giriş Yap</button>
+            <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">Üye Kaydı</button>
+          </div>
+
+          <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+          <!-- Giriş Formu -->
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label for="login-email">E-posta Adresi</label>
+              <input type="email" id="login-email" autocomplete="username" placeholder="ornek@fittakip.local" required />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Parola</label>
+              <input type="password" id="login-password" autocomplete="current-password" placeholder="Parolanızı giriniz" required />
+              <small class="field-hint">Güvenliğiniz için parola karakterleri ekranda gizlenir.</small>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sisteme Giriş Yap</button>
+          </form>
+
+          <!-- Yeni Üye Kayıt Formu -->
+          <form id="register-form" class="hidden" novalidate>
+            <div class="form-group">
+              <label for="reg-name">Ad Soyad</label>
+              <input type="text" id="reg-name" placeholder="Örn: Deniz Yılmaz" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="reg-phone">Telefon</label>
+                <input type="tel" id="reg-phone" placeholder="05xx xxx xx xx" required />
+              </div>
+              <div class="form-group">
+                <label for="reg-package">Üyelik Paketi</label>
+                <select id="reg-package" required></select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="reg-email">E-posta Adresi</label>
+              <input type="email" id="reg-email" autocomplete="email" placeholder="ad.soyad@mail.com" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="reg-password">Parola</label>
+                <input type="password" id="reg-password" autocomplete="new-password" placeholder="En az 6 karakter" required />
+              </div>
+              <div class="form-group">
+                <label for="reg-password-confirm">Parola Tekrar</label>
+                <input type="password" id="reg-password-confirm" autocomplete="new-password" placeholder="Parolayı tekrarlayın" required />
+              </div>
+            </div>
+            <div id="reg-package-summary" class="info-strip"></div>
+            <button type="submit" class="btn btn-primary btn-block">Kaydı Tamamla ve Giriş Yap</button>
+          </form>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ========== YÖNETİCİ PANELİ ========== -->
+  <div id="admin-view" class="app-layout hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+    <aside id="admin-sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge compact">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 6.5h11M6.5 17.5h11M3 10v4M21 10v4M6 8v8M18 8v8M10 12h4" />
+          </svg>
+          <span>FitTakip</span>
+        </div>
+        <span class="role-pill admin">Yönetici</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Yönetici Menüsü">
+        <button type="button" class="nav-item active" data-admin-page="dashboard">
+          <span class="nav-icon" aria-hidden="true">▦</span><span>Özet Paneli</span>
+        </button>
+        <button type="button" class="nav-item" data-admin-page="members">
+          <span class="nav-icon" aria-hidden="true">☺</span><span>Üyeler</span>
+        </button>
+        <button type="button" class="nav-item" data-admin-page="packages">
+          <span class="nav-icon" aria-hidden="true">◈</span><span>Paketler</span>
+        </button>
+        <button type="button" class="nav-item" data-admin-page="payments">
+          <span class="nav-icon" aria-hidden="true">₺</span><span>Ödemeler</span>
+        </button>
+        <button type="button" class="nav-item" data-admin-page="programs">
+          <span class="nav-icon" aria-hidden="true">≡</span><span>Antrenman Programı</span>
+        </button>
+        <button type="button" class="nav-item" data-admin-page="reports">
+          <span class="nav-icon" aria-hidden="true">◫</span><span>Rapor ve Ayarlar</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-mini">
+          <div class="avatar" id="admin-avatar">Y</div>
+          <div class="user-mini-info">
+            <strong id="admin-user-name">Salon Yöneticisi</strong>
+            <span id="admin-user-email">yonetici@fittakip.local</span>
+          </div>
+        </div>
+        <button type="button" id="admin-logout-btn" class="btn btn-outline btn-sm btn-block">Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Menüyü Aç">☰</button>
+          <div>
+            <h2 id="admin-page-title">Özet Paneli</h2>
+            <p id="admin-page-subtitle" class="topbar-sub">Salon genel görünümü ve anlık üyelik durumu</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="quick-add-member-btn" class="btn btn-primary btn-sm">+ Yeni Üye</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- 1. Özet Paneli -->
+        <section id="admin-page-dashboard" class="admin-page">
+          <div class="kpi-grid" id="admin-kpi-grid"></div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Pakete Göre Üye Dağılımı</h3>
+              </div>
+              <div id="chart-packages" class="bar-chart"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Ödeme Türüne Göre Tahsilat</h3>
+              </div>
+              <div id="chart-payment-types" class="bar-chart"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Süresi Yaklaşan ve Dolan Üyeler</h3>
+              <button type="button" class="btn btn-ghost btn-sm" data-goto-page="members">Tüm Üyelere Git →</button>
+            </div>
+            <div id="expiring-members-list" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- 2. Üyeler (CRUD) -->
+        <section id="admin-page-members" class="admin-page hidden">
+          <div class="toolbar card">
+            <div class="toolbar-filters">
+              <input type="search" id="member-search" placeholder="Ad, telefon veya e-posta ara..." aria-label="Üye ara" />
+              <select id="member-status-filter" aria-label="Duruma göre filtrele">
+                <option value="all">Tüm Durumlar</option>
+                <option value="Aktif">Aktif</option>
+                <option value="Yaklaşıyor">Yaklaşıyor (≤7 Gün)</option>
+                <option value="Süresi Doldu">Süresi Doldu</option>
+                <option value="Donduruldu">Donduruldu</option>
+              </select>
+              <select id="member-package-filter" aria-label="Pakete göre filtrele">
+                <option value="all">Tüm Paketler</option>
+              </select>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" id="export-members-csv-btn" class="btn btn-outline btn-sm">CSV İndir</button>
+              <button type="button" id="add-member-btn" class="btn btn-primary btn-sm">+ Yeni Üye Ekle</button>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-responsive desktop-table">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Üye</th>
+                    <th>Telefon</th>
+                    <th>Paket</th>
+                    <th>Bitiş Tarihi</th>
+                    <th>Kalan Gün</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody id="members-table-body"></tbody>
+              </table>
+            </div>
+            <div id="members-mobile-cards" class="mobile-card-list"></div>
+            <div id="members-empty-state" class="empty-state hidden">Kriterlere uygun üye kaydı bulunamadı.</div>
+          </div>
+        </section>
+
+        <!-- 3. Paketler (CRUD) -->
+        <section id="admin-page-packages" class="admin-page hidden">
+          <div class="section-bar">
+            <p class="muted">Üyelere tanımlanabilen abonelik paketlerini yönetin.</p>
+            <button type="button" id="add-package-btn" class="btn btn-primary btn-sm">+ Yeni Paket Ekle</button>
+          </div>
+          <div id="packages-grid" class="packages-grid"></div>
+        </section>
+
+        <!-- 4. Ödemeler (CRUD) -->
+        <section id="admin-page-payments" class="admin-page hidden">
+          <div class="toolbar card">
+            <div class="toolbar-filters">
+              <input type="search" id="payment-search" placeholder="Üye adı veya açıklama ara..." aria-label="Ödeme ara" />
+              <select id="payment-type-filter" aria-label="Ödeme türü filtresi">
+                <option value="all">Tüm Ödeme Türleri</option>
+                <option value="Nakit">Nakit</option>
+                <option value="Kredi Kartı">Kredi Kartı</option>
+                <option value="Havale/EFT">Havale/EFT</option>
+              </select>
+            </div>
+            <div class="toolbar-actions">
+              <span id="payments-filtered-total" class="total-badge">Toplam: 0 ₺</span>
+              <button type="button" id="add-payment-btn" class="btn btn-primary btn-sm">+ Ödeme Kaydı Ekle</button>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-responsive desktop-table">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Üye</th>
+                    <th>Tutar</th>
+                    <th>Ödeme Tarihi</th>
+                    <th>Ödeme Türü</th>
+                    <th>Açıklama</th>
+                    <th>İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody id="payments-table-body"></tbody>
+              </table>
+            </div>
+            <div id="payments-mobile-cards" class="mobile-card-list"></div>
+            <div id="payments-empty-state" class="empty-state hidden">Ödeme kaydı bulunamadı.</div>
+          </div>
+        </section>
+
+        <!-- 5. Antrenman Programı (CRUD) -->
+        <section id="admin-page-programs" class="admin-page hidden">
+          <div class="toolbar card">
+            <div class="toolbar-filters">
+              <label for="program-member-select" class="inline-label">Üye Seçin:</label>
+              <select id="program-member-select" aria-label="Program atanacak üye"></select>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" id="seed-member-program-btn" class="btn btn-outline btn-sm">Hazır Başlangıç Programı Yükle</button>
+              <button type="button" id="add-program-btn" class="btn btn-primary btn-sm">+ Hareket Ekle</button>
+            </div>
+          </div>
+          <div id="admin-program-grid" class="days-grid"></div>
+        </section>
+
+        <!-- 6. Rapor ve Ayarlar -->
+        <section id="admin-page-reports" class="admin-page hidden">
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Özet Salon Raporu</h3>
+                <button type="button" id="print-report-btn" class="btn btn-outline btn-sm">Yazdır / PDF</button>
+              </div>
+              <div id="report-summary-content" class="report-summary"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Yönetici Parolasını Güncelle</h3>
+              </div>
+              <form id="admin-password-form" novalidate>
+                <div class="form-group">
+                  <label for="adm-old-pw">Mevcut Parola</label>
+                  <input type="password" id="adm-old-pw" autocomplete="current-password" required />
+                </div>
+                <div class="form-group">
+                  <label for="adm-new-pw">Yeni Parola</label>
+                  <input type="password" id="adm-new-pw" autocomplete="new-password" placeholder="En az 6 karakter" required />
+                </div>
+                <div class="form-group">
+                  <label for="adm-new-pw2">Yeni Parola (Tekrar)</label>
+                  <input type="password" id="adm-new-pw2" autocomplete="new-password" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Parolayı Güncelle</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card danger-zone">
+            <div class="card-header">
+              <h3>Veri Yönetimi</h3>
+            </div>
+            <p class="muted">
+              Bu uygulama v1.0 kapsamında verileri tarayıcının yerel depolama alanında (<code>localStorage</code>) tutar. Test sonrasında varsayılan örnek verilere tek tıkla dönebilirsiniz.
+            </p>
+            <div class="btn-row">
+              <button type="button" id="export-backup-json-btn" class="btn btn-outline btn-sm">JSON Yedeği İndir</button>
+              <button type="button" id="reset-demo-data-btn" class="btn btn-danger btn-sm">Örnek Verilere Sıfırla</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ========== ÜYE PANELİ ========== -->
+  <div id="member-view" class="member-layout hidden">
+    <header class="member-header">
+      <div class="member-header-inner">
+        <div class="brand-badge compact">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 6.5h11M6.5 17.5h11M3 10v4M21 10v4M6 8v8M18 8v8M10 12h4" />
+          </svg>
+          <span>FitTakip</span>
+        </div>
+        <div class="member-header-right">
+          <span class="role-pill member">Üye Paneli</span>
+          <button type="button" id="member-logout-btn" class="btn btn-outline btn-sm">Çıkış Yap</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="member-container">
+      <section class="member-hero card">
+        <div>
+          <p class="muted small">Hoş geldiniz,</p>
+          <h1 id="member-hero-name">Üye Adı</h1>
+          <div class="member-hero-meta">
+            <span id="member-hero-status" class="badge">Aktif</span>
+            <span id="member-hero-package" class="meta-text">Paket</span>
+          </div>
+        </div>
+        <div class="days-counter-box">
+          <span class="days-number" id="member-days-left">0</span>
+          <span class="days-label">Kalan Gün</span>
+        </div>
+      </section>
+
+      <div class="member-tabs" role="tablist">
+        <button type="button" class="member-tab active" data-member-tab="overview">Üyelik Özeti</button>
+        <button type="button" class="member-tab" data-member-tab="program">Antrenman Programım</button>
+        <button type="button" class="member-tab" data-member-tab="payments">Ödeme Geçmişim</button>
+        <button type="button" class="member-tab" data-member-tab="profile">Profilim</button>
+      </div>
+
+      <section id="member-tab-overview" class="member-panel">
+        <div class="card">
+          <h3>Üyelik Süresi ve İlerleme</h3>
+          <div id="member-progress-section" class="progress-block"></div>
+          <div id="member-membership-details" class="details-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Öne Çıkan Antrenman Günleri</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="member-goto-program-btn">Tüm Programı Gör →</button>
+          </div>
+          <div id="member-program-preview" class="days-grid compact"></div>
+        </div>
+      </section>
+
+      <section id="member-tab-program" class="member-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3>Haftalık Antrenman Programım</h3>
+            <select id="member-day-filter" aria-label="Gün filtresi">
+              <option value="all">Tüm Günler</option>
+              <option value="Pazartesi">Pazartesi</option>
+              <option value="Salı">Salı</option>
+              <option value="Çarşamba">Çarşamba</option>
+              <option value="Perşembe">Perşembe</option>
+              <option value="Cuma">Cuma</option>
+              <option value="Cumartesi">Cumartesi</option>
+              <option value="Pazar">Pazar</option>
+            </select>
+          </div>
+          <div id="member-program-grid" class="days-grid"></div>
+        </div>
+      </section>
+
+      <section id="member-tab-payments" class="member-panel hidden">
+        <div class="card">
+          <h3>Ödeme Geçmişim</h3>
+          <div class="table-responsive desktop-table">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ödeme No</th>
+                  <th>Tutar</th>
+                  <th>Tarih</th>
+                  <th>Tür</th>
+                  <th>Açıklama</th>
+                </tr>
+              </thead>
+              <tbody id="member-payments-body"></tbody>
+            </table>
+          </div>
+          <div id="member-payments-mobile" class="mobile-card-list"></div>
+          <div id="member-payments-empty" class="empty-state hidden">Henüz kayıtlı bir ödemeniz bulunmuyor.</div>
+        </div>
+      </section>
+
+      <section id="member-tab-profile" class="member-panel hidden">
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3>İletişim Bilgilerim</h3>
+            <form id="member-profile-form" novalidate>
+              <div class="form-group">
+                <label for="mp-name">Ad Soyad</label>
+                <input type="text" id="mp-name" disabled />
+              </div>
+              <div class="form-group">
+                <label for="mp-email">E-posta</label>
+                <input type="email" id="mp-email" disabled />
+              </div>
+              <div class="form-group">
+                <label for="mp-phone">Telefon</label>
+                <input type="tel" id="mp-phone" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Telefonu Güncelle</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Parolamı Değiştir</h3>
+            <form id="member-password-form" novalidate>
+              <div class="form-group">
+                <label for="mp-old-pw">Mevcut Parola</label>
+                <input type="password" id="mp-old-pw" autocomplete="current-password" required />
+              </div>
+              <div class="form-group">
+                <label for="mp-new-pw">Yeni Parola</label>
+                <input type="password" id="mp-new-pw" autocomplete="new-password" placeholder="En az 6 karakter" required />
+              </div>
+              <div class="form-group">
+                <label for="mp-new-pw2">Yeni Parola (Tekrar)</label>
+                <input type="password" id="mp-new-pw2" autocomplete="new-password" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Parolayı Değiştir</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========== GENEL MODAL ========== -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">İşlem</h3>
+        <button type="button" id="modal-close-btn" class="icon-btn" aria-label="Kapat">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
